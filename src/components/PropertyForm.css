@@ -1,0 +1,68 @@
+.property-form {
+  max-width: 400px;
+  margin: 0 auto 24px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.property-form h2 {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  color: #1f2937;
+}
+
+.property-form label {
+  font-size: 0.875rem;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+.property-form input {
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.property-form input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.property-form-error {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin: -8px 0 16px;
+}
+
+.property-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.property-form-actions button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.property-form-actions button:disabled {
+  background-color: #93c5fd;
+  cursor: not-allowed;
+}
+
+.property-form-actions .secondary-button {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}

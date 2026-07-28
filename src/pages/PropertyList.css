@@ -24,6 +24,21 @@
   color: #6b7280;
 }
 
+.property-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.primary-button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
 .logout-button {
   padding: 8px 16px;
   border: 1px solid #d1d5db;
@@ -36,6 +51,19 @@
 
 .logout-button:hover {
   background-color: #f3f4f6;
+}
+
+.property-status {
+  max-width: 1080px;
+  margin: 0 auto;
+  color: #6b7280;
+}
+
+.property-error {
+  max-width: 1080px;
+  margin: 0 auto 16px;
+  color: #dc2626;
+  font-size: 0.875rem;
 }
 
 .property-grid {
@@ -67,7 +95,38 @@
 }
 
 .property-area {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.property-layout {
   margin: 0;
   font-size: 0.875rem;
   color: #6b7280;
+}
+
+.property-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.property-card-actions button {
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #374151;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.property-card-actions button:hover {
+  background-color: #f3f4f6;
+}
+
+.property-card-actions .danger-button {
+  color: #dc2626;
+  border-color: #fecaca;
 }

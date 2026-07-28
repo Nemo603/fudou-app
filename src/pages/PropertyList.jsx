@@ -1,25 +1,79 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { createProperty, deleteProperty, fetchProperties, updateProperty } from '../api/properties'
+import PropertyForm from '../components/PropertyForm'
 import './PropertyList.css'
-
-// 物件一覧のダミーデータ（バックエンドAPIは未接続）
-const DUMMY_PROPERTIES = [
-  { id: 1, name: 'サンライズ大手町', rent: 128000, area: '東京都千代田区' },
-  { id: 2, name: 'グランデ横浜みなとみらい', rent: 145000, area: '神奈川県横浜市' },
-  { id: 3, name: 'パークハイム梅田', rent: 98000, area: '大阪府大阪市' },
-  { id: 4, name: 'リバーサイド名古屋栄', rent: 87000, area: '愛知県名古屋市' },
-  { id: 5, name: 'コーポ札幌中央', rent: 62000, area: '北海道札幌市' },
-  { id: 6, name: 'メゾン福岡天神', rent: 79000, area: '福岡県福岡市' },
-]
 
 export default function PropertyList() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
 
+  const [properties, setProperties] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  // null: 非表示 / 'create': 新規登録フォーム / 物件オブジェクト: そのオブジェクトの編集フォーム
+  const [formTarget, setFormTarget] = useState(null)
+
+  useEffect(() => {
+    loadProperties()
+  }, [])
+
+  const loadProperties = async () => {
+    setLoading(true)
+    setError('')
+
+    try {
+      const data = await fetchProperties()
+      setProperties(data)
+    } catch {
+      setError('物件の取得に失敗しました。')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleLogout = async () => {
     await signOut()
     navigate('/login', { replace: true })
   }
+
+  const handleCreate = async (values) => {
+    setSubmitting(true)
+    try {
+      const created = await createProperty({ userId: user.id, ...values })
+      setProperties((prev) => [created, ...prev])
+      setFormTarget(null)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleUpdate = async (values) => {
+    setSubmitting(true)
+    try {
+      const updated = await updateProperty(formTarget.id, values)
+      setProperties((prev) => prev.map((property) => (property.id === updated.id ? updated : property)))
+      setFormTarget(null)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('この物件を削除しますか？')) return
+
+    try {
+      await deleteProperty(id)
+      setProperties((prev) => prev.filter((property) => property.id !== id))
+    } catch {
+      setError('物件の削除に失敗しました。')
+    }
+  }
+
+  const isFormOpen = formTarget !== null
+  const isCreateMode = formTarget === 'create'
 
   return (
     <div className="property-page">
@@ -28,20 +82,49 @@ export default function PropertyList() {
           <h1>物件一覧</h1>
           <p className="property-user">{user?.email}</p>
         </div>
-        <button className="logout-button" onClick={handleLogout}>
-          ログアウト
-        </button>
+        <div className="property-header-actions">
+          <button className="primary-button" onClick={() => setFormTarget('create')}>
+            物件を登録
+          </button>
+          <button className="logout-button" onClick={handleLogout}>
+            ログアウト
+          </button>
+        </div>
       </header>
 
-      <div className="property-grid">
-        {DUMMY_PROPERTIES.map((property) => (
-          <div className="property-card" key={property.id}>
-            <h2 className="property-name">{property.name}</h2>
-            <p className="property-rent">家賃 {property.rent.toLocaleString()}円 / 月</p>
-            <p className="property-area">{property.area}</p>
-          </div>
-        ))}
-      </div>
+      {isFormOpen && (
+        <PropertyForm
+          initialValues={isCreateMode ? null : formTarget}
+          submitting={submitting}
+          onCancel={() => setFormTarget(null)}
+          onSubmit={isCreateMode ? handleCreate : handleUpdate}
+        />
+      )}
+
+      {error && <p className="property-error">{error}</p>}
+
+      {loading ? (
+        <p className="property-status">読み込み中...</p>
+      ) : properties.length === 0 ? (
+        <p className="property-status">登録されている物件はありません。</p>
+      ) : (
+        <div className="property-grid">
+          {properties.map((property) => (
+            <div className="property-card" key={property.id}>
+              <h2 className="property-name">{property.name}</h2>
+              <p className="property-rent">家賃 {property.rent.toLocaleString()}円 / 月</p>
+              <p className="property-area">{property.area}</p>
+              <p className="property-layout">{property.layout}</p>
+              <div className="property-card-actions">
+                <button onClick={() => setFormTarget(property)}>編集</button>
+                <button className="danger-button" onClick={() => handleDelete(property.id)}>
+                  削除
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
