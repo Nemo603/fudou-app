@@ -32,6 +32,11 @@ VITE_SUPABASE_PUBLISHABLE_KEY=...
 - **Data model**: the `properties` table (`user_id`, `name`, `rent`, `area`, `layout`) is defined in `supabase/migrations/0001_create_properties.sql`, which must be run in the Supabase SQL editor (or via the CLI) before the app has anything to read — it is not applied automatically. RLS is enabled with per-user `select`/`insert`/`update`/`delete` policies keyed on `auth.uid() = user_id`, so every query implicitly scopes to the signed-in user.
 - **Property CRUD**: `src/api/properties.js` wraps the four Supabase calls (`fetchProperties`, `createProperty`, `updateProperty`, `deleteProperty`); `src/pages/PropertyList.jsx` calls these and renders `src/components/PropertyForm.jsx` inline (not a separate route) for both create and edit, distinguishing the two by whether `initialValues` is passed.
 
+## デプロイ情報
+
+- 本番URL：https://fudou-g5lym9tbj-nemo604.vercel.app/properties
+- Supabaseプロジェクト名：realestate-app
+
 ## Git Workflow
 
 - Push to GitHub after every code change. Each time code is modified, commit and push the change immediately rather than batching multiple changes into one push.
